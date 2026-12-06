@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172554">
+  <title>ClassFlow | Class Schedule Organizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="ClassFlow home">
+        <span class="brand-mark">CF</span>
+        <span><b>ClassFlow</b><small>STUDENT PLANNER</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link active" href="#overview"><span>▦</span> My Schedule</a>
+      <a class="nav-link" href="#schedule-section"><span>▤</span> Weekly Planner</a>
+      <div class="sidebar-note">
+        <div class="note-icon">✦</div>
+        <b>Make time for learning.</b>
+        <p>Keep every class, room, and instructor in one simple place.</p>
+      </div>
+      <div class="side-footer"><span class="status-dot"></span> Cloud database connection</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR ACADEMIC SPACE</p>
+          <h1>Class Schedule</h1>
+          <p class="subheading">A clearer view of your week starts here.</p>
+        </div>
+        <div class="top-actions">
+          <div class="today-chip"><span>◷</span><span id="today-label">Today</span></div>
+          <button class="primary-btn" id="add-class-top"><span>＋</span> Add class</button>
+        </div>
+      </header>
+
+      <section class="stats-grid" id="overview">
+        <article class="stat-card">
+          <div class="stat-icon purple">▦</div>
+          <div><p>Total classes</p><strong id="total-classes">—</strong><small>In your schedule</small></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon blue">◷</div>
+          <div><p>Class days</p><strong id="class-days">—</strong><small>Days with classes</small></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon peach">⌂</div>
+          <div><p>Rooms used</p><strong id="room-count">—</strong><small>Different locations</small></div>
+        </article>
+      </section>
+
+      <section class="content-card" id="schedule-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR WEEK AT A GLANCE</p><h2>Weekly planner</h2></div>
+          <div class="planner-actions">
+            <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search subject, room..."></label>
+            <select id="day-filter" aria-label="Filter by day">
+              <option value="All">All days</option>
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+          </div>
+        </div>
+        <div class="day-tabs" id="day-tabs">
+          <button class="day-tab selected" data-day="All">All <span id="all-count">0</span></button>
+          <button class="day-tab" data-day="Monday">Mon</button>
+          <button class="day-tab" data-day="Tuesday">Tue</button>
+          <button class="day-tab" data-day="Wednesday">Wed</button>
+          <button class="day-tab" data-day="Thursday">Thu</button>
+          <button class="day-tab" data-day="Friday">Fri</button>
+          <button class="day-tab" data-day="Saturday">Sat</button>
+          <button class="day-tab" data-day="Sunday">Sun</button>
+        </div>
+        <div id="connection-banner" class="banner info">Connecting to Supabase cloud database…</div>
+        <div id="schedule-list" class="schedule-list">
+          <div class="loading-state"><span class="spinner"></span> Loading your schedule…</div>
+        </div>
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-art">▤</div><h3>No classes found</h3>
+          <p>Add a class or change your search and filter.</p>
+          <button class="primary-btn" id="empty-add">＋ Add your first class</button>
+        </div>
+      </section>
+      <footer class="page-footer"><span>ClassFlow © 2026</span><span>Powered by Supabase cloud database</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="class-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div><p class="eyebrow">SCHEDULE DETAILS</p><h2 id="modal-title">Add a class</h2></div>
+        <button class="icon-btn" id="close-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="class-form">
+        <input type="hidden" id="class-id">
+        <label>Subject name<input id="subject" required maxlength="100" placeholder="e.g. Introduction to Computing"></label>
+        <div class="form-row">
+          <label>Day
+            <select id="day" required>
+              <option value="">Choose a day</option>
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+          </label>
+          <label>Room<input id="room" required maxlength="40" placeholder="e.g. Lab 2"></label>
+        </div>
+        <div class="form-row">
+          <label>Start time<input id="start-time" type="time" required></label>
+          <label>End time<input id="end-time" type="time" required></label>
+        </div>
+        <label>Instructor<input id="instructor" required maxlength="100" placeholder="e.g. Mr. Santos"></label>
+        <p id="form-message" class="form-message" aria-live="polite"></p>
+        <div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Cancel</button><button type="submit" class="primary-btn" id="save-btn">Save class</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
